@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltLab DC — Circuit Simulator &amp; Nodal Analysis Studio</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- TOP NAVIGATION BAR -->
+    <header class="topbar" role="banner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="24" height="24" rx="6" class="logo-frame" />
+            <path d="M6 14h4l2.5-6 3 12 2.5-6h4" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">VoltLab DC</span>
+          <span class="brand-subtitle">Nodal Analysis Circuit Simulator</span>
+        </div>
+        <span id="circuit-name-badge" class="circuit-badge" title="Active circuit name">Untitled Circuit</span>
+      </div>
+
+      <div class="topbar-actions" role="toolbar" aria-label="Circuit file and simulation actions">
+        <div class="action-group">
+          <button id="btn-new" class="btn btn-ghost" title="New Circuit (Clear Canvas)">
+            <span class="btn-icon">+</span><span class="btn-label">New</span>
+          </button>
+          <button id="btn-save" class="btn btn-ghost" title="Save Circuit (Ctrl+S)">
+            <span class="btn-icon">&#128190;</span><span class="btn-label">Save</span>
+          </button>
+          <button id="btn-load" class="btn btn-ghost" title="Load Saved or Sample Circuit">
+            <span class="btn-icon">&#128194;</span><span class="btn-label">Load</span>
+          </button>
+        </div>
+
+        <div class="action-divider"></div>
+
+        <div class="action-group">
+          <button id="btn-undo" class="btn btn-ghost" title="Undo (Ctrl+Z)" disabled>
+            <span class="btn-icon">&#8630;</span><span class="btn-label">Undo</span>
+          </button>
+          <button id="btn-redo" class="btn btn-ghost" title="Redo (Ctrl+Y)" disabled>
+            <span class="btn-icon">&#8631;</span><span class="btn-label">Redo</span>
+          </button>
+        </div>
+
+        <div class="action-divider"></div>
+
+        <div class="action-group sim-controls">
+          <button id="btn-run" class="btn btn-primary" title="Run DC Simulation (F5)">
+            <span class="btn-icon">&#9654;</span><span class="btn-label">Run Simulation</span>
+          </button>
+          <button id="btn-stop" class="btn btn-warning" title="Stop Simulation" disabled>
+            <span class="btn-icon">&#9632;</span><span class="btn-label">Stop</span>
+          </button>
+          <button id="btn-reset" class="btn btn-ghost" title="Reset Simulation Results">
+            <span class="btn-icon">&#8634;</span><span class="btn-label">Reset</span>
+          </button>
+        </div>
+
+        <div class="action-divider"></div>
+
+        <div class="action-group">
+          <button id="btn-samples" class="btn btn-ghost" title="Open Sample Circuit Library">
+            <span class="btn-label">Examples</span>
+          </button>
+          <button id="btn-tests" class="btn btn-ghost" title="Run Automated Validation Test Suite">
+            <span class="btn-label">Tests</span>
+          </button>
+          <button id="btn-learn" class="btn btn-ghost" title="Help &amp; Nodal Analysis Guide">
+            <span class="btn-label">Learn</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+      <!-- LEFT COMPONENT TOOLBAR -->
+      <aside class="left-panel" aria-label="Component Toolbar">
+        <div class="panel-header">
+          <h2>Tools &amp; Components</h2>
+          <span class="panel-hint">Click or drag to grid</span>
+        </div>
+
+        <div class="tool-section">
+          <div class="section-label">Editor Mode</div>
+          <div class="tool-grid two-col">
+            <button class="tool-btn active" data-tool="select" title="Select, Move &amp; Toggle Switches (Esc)">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M5 3l14 9-6.5 1.8L9 20z" />
+              </svg>
+              <span>Select</span>
+            </button>
+            <button class="tool-btn" data-tool="pan" title="Pan Canvas (or hold Space + Drag)">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3" />
+              </svg>
+              <span>Pan</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tool-section">
+          <div class="section-label">Electrical Components</div>
+          <div id="component-palette" class="tool-grid">
+            <!-- Populated dynamically from components.js -->
+          </div>
+        </div>
+
+        <div class="tool-section">
+          <div class="section-label">Canvas &amp; Animation</div>
+          <div class="canvas-mini-controls">
+            <div class="zoom-row">
+              <button id="btn-zoom-out" class="btn btn-sm btn-ghost" title="Zoom Out (-)">-</button>
+              <span id="zoom-display" class="mono-pill">100%</span>
+              <button id="btn-zoom-in" class="btn btn-sm btn-ghost" title="Zoom In (+)">+</button>
+              <button id="btn-zoom-fit" class="btn btn-sm btn-ghost" title="Fit Circuit to View">Fit</button>
+            </div>
+            <div class="anim-row">
+              <label for="anim-speed-slider">Flow Speed</label>
+              <input id="anim-speed-slider" type="range" min="0.2" max="3" step="0.1" value="1" />
+              <button id="btn-anim-pause" class="btn btn-sm btn-ghost" title="Pause/Resume Current Animation" disabled>Pause</button>
+            </div>
+            <label class="checkbox-row">
+              <input id="toggle-labels" type="checkbox" checked />
+              <span>Show node &amp; current labels</span>
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTRAL CIRCUIT CANVAS -->
+      <main class="canvas-area" aria-label="Interactive Circuit Schematic Canvas">
+        <div class="canvas-overlay-top">
+          <div id="mode-indicator" class="status-chip">Mode: Select (Click components or toggle switches)</div>
+          <div class="canvas-shortcuts">
+            <span><kbd>R</kbd> Rotate</span>
+            <span><kbd>Del</kbd> Delete</span>
+            <span><kbd>Esc</kbd> Select</span>
+            <span><kbd>Space</kbd> Flip Wire / Pan</span>
+          </div>
+        </div>
+
+        <div id="canvas-viewport" class="canvas-viewport" tabindex="0">
+          <svg id="circuit-svg" class="circuit-svg" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="grid-minor" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148, 163, 184, 0.08)" stroke-width="1" />
+              </pattern>
+              <pattern id="grid-major" width="120" height="120" patternUnits="userSpaceOnUse">
+                <rect width="120" height="120" fill="url(#grid-minor)" />
+                <path d="M 120 0 L 0 0 0 120" fill="none" stroke="rgba(148, 163, 184, 0.16)" stroke-width="1" />
+              </pattern>
+            </defs>
+
+            <g id="world-group">
+              <rect id="grid-backdrop" x="-4800" y="-4800" width="9600" height="9600" fill="url(#grid-major)" />
+              <g id="wires-layer"></g>
+              <g id="components-layer"></g>
+              <g id="junctions-layer"></g>
+              <g id="terminals-layer"></g>
+              <g id="animations-layer"></g>
+              <g id="annotations-layer"></g>
+              <g id="preview-layer"></g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- COLLAPSIBLE RESULTS DRAWER OVER/BELOW CANVAS -->
+        <section id="results-drawer" class="results-drawer collapsed" aria-label="Simulation Results Dashboard">
+          <div class="drawer-header">
+            <div class="drawer-tabs" role="tablist">
+              <button class="drawer-tab active" data-tab="summary" role="tab">Summary</button>
+              <button class="drawer-tab" data-tab="nodes" role="tab">Node Voltages</button>
+              <button class="drawer-tab" data-tab="branches" role="tab">Branch Currents</button>
+              <button class="drawer-tab" data-tab="power" role="tab">Power Analysis</button>
+              <button class="drawer-tab" data-tab="check" role="tab">Check My Answer</button>
+              <button class="drawer-tab" data-tab="matrix" role="tab">MNA Matrices</button>
+            </div>
+            <button id="btn-toggle-drawer" class="btn btn-sm btn-ghost" title="Expand/Collapse Results Dashboard">
+              &#9650; Results
+            </button>
+          </div>
+          <div id="drawer-body" class="drawer-body">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+      </main>
+
+      <!-- RIGHT PROPERTIES PANEL -->
+      <aside class="right-panel" aria-label="Component Properties Panel">
+        <div class="panel-header">
+          <h2>Properties</h2>
+          <span id="selection-badge" class="panel-hint">None selected</span>
+        </div>
+        <div id="properties-content" class="properties-content">
+          <div class="empty-state">
+            <p>Select a component or wire on the grid to inspect or edit its parameters.</p>
+            <ul>
+              <li>Click a <strong>Switch</strong> to toggle ON / OFF.</li>
+              <li>Use <strong>Rotate</strong> or press <kbd>R</kbd> to orient terminals.</li>
+              <li>Connect pins with the <strong>Wire</strong> tool.</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- BOTTOM SIMULATION STATUS BAR -->
+    <footer class="statusbar" role="status" aria-live="polite">
+      <div class="status-item">
+        <span class="status-label">Status:</span>
+        <span id="status-sim-badge" class="badge badge-idle">Ready</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Nodes:</span>
+        <span id="status-nodes" class="status-value">0</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Branches:</span>
+        <span id="status-branches" class="status-value">0</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Ground:</span>
+        <span id="status-ground" class="status-value">Not set</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Total Power:</span>
+        <span id="status-power" class="status-value">0.00 W</span>
+      </div>
+      <div class="status-item status-message-wrap">
+        <span class="status-label">Diagnostic:</span>
+        <span id="status-message" class="status-message">Build a circuit or load an example to begin.</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL OVERLAY (Save/Load, Examples, Automated Tests, Learning Guide) -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modal-title">Modal</h2>
+        <button id="modal-close" class="btn btn-sm btn-ghost" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS (Classic ordered load so index.html works via both file:// and GitHub Pages https://) -->
+  <script src="./components.js"></script>
+  <script src="./solver.js"></script>
+  <script src="./animation.js"></script>
+  <script src="./storage.js"></script>
+  <script src="./editor.js"></script>
+  <script src="./tests.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
