@@ -1,3 +1,5 @@
+WEBSITE LINK:https://umerkhayyam5.github.io/EC-lab/
+
 # VoltLab DC — Interactive DC Circuit Simulator & Nodal Analysis Studio
 
 A browser-based DC electrical circuit simulator built with vanilla **HTML5**, **CSS3**, **ES6+ JavaScript**, and **SVG** for university electrical engineering coursework. VoltLab DC combines an interactive snap-to-grid schematic editor with a **Modified Nodal Analysis (MNA)** solver, real-time conventional current flow animations, power conservation checking, a student answer-checker mode, and an automated validation suite.
